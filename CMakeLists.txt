@@ -86,11 +86,13 @@ qt_add_resources(folio_core "folio_assets"
 
 add_executable(folio src/main.cpp)
 target_link_libraries(folio PRIVATE folio_core)
+# The fork installs beside Omarchy's folio (fork/README.md).
+set_target_properties(folio PROPERTIES OUTPUT_NAME folio-spqrk)
 
-# Where an installed Folio finds its bundled plugins: /usr/share/folio/plugins
-# for the usual -DCMAKE_INSTALL_PREFIX=/usr.
+# Where an installed Folio finds its bundled plugins: the fork's own
+# /usr/share/folio-spqrk/plugins (fork/pkg/PKGBUILD puts them there).
 target_compile_definitions(folio_core PRIVATE
-  FOLIO_PACKAGED_PLUGINS="${CMAKE_INSTALL_FULL_DATADIR}/folio/plugins")
+  FOLIO_PACKAGED_PLUGINS="${CMAKE_INSTALL_FULL_DATADIR}/folio-spqrk/plugins")
 
 if(BUILD_TESTING)
   # The tests compile the same sources, run offscreen, and read the QML they
@@ -144,3 +146,9 @@ install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/folio)
 install(FILES README.md docs/plugins.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 # The bundled plugins keep their modes, so their commands stay executable.
 install(DIRECTORY plugins DESTINATION ${CMAKE_INSTALL_DATADIR}/folio USE_SOURCE_PERMISSIONS)
+
+# The fork's end-to-end driver: the app itself, driven offscreen (tests/fork/e2e).
+if(BUILD_TESTING)
+  add_executable(folio-e2e EXCLUDE_FROM_ALL src/main.cpp tests/fork/e2e/e2e.cpp)
+  target_link_libraries(folio-e2e PRIVATE folio_core Qt6::Test)
+endif()

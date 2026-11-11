@@ -1255,7 +1255,7 @@ private slots:
 
     void cliHelpAndFlags()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
+        const QString folio = QCoreApplication::applicationDirPath() + "/folio-spqrk";
         QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
 
         auto run = [&](const QStringList &args, bool headless = false) {
@@ -1308,7 +1308,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("no such file: /nonexistent/file"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-spqrk preview"), r.err.constData());
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
         }
         // Headless `--help` still recognizes subcommands after leading Qt flags.
@@ -1316,7 +1316,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-spqrk preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1324,7 +1324,7 @@ private slots:
                                 "-qmljsdebugger=port:0", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-spqrk preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1373,7 +1373,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "-qwindowtitle", "--", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-spqrk preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1414,7 +1414,7 @@ private slots:
             const auto r = run({"preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-spqrk preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1427,7 +1427,7 @@ private slots:
             const auto r = run({"preview", "--hidden", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-spqrk preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1441,7 +1441,7 @@ private slots:
             QVERIFY(r.finished);
             QCOMPARE(r.code, 1);
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-spqrk preview"), r.err.constData());
         }
         {
             const auto r = run({"chooser", "--help"}, true);
@@ -1463,7 +1463,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("invalid sort mode: bogus"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-spqrk preview"), r.err.constData());
         }
         {
             const auto r = run({"preview", "--sort"});
@@ -1495,7 +1495,7 @@ private slots:
 
     void cliPreviewAcceptsBrokenSymlinksAndLoops()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
+        const QString folio = QCoreApplication::applicationDirPath() + "/folio-spqrk";
         QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
 
         QTemporaryDir dir;

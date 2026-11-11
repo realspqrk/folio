@@ -30,7 +30,7 @@
 #include "windows.h"
 
 static constexpr const char *kPreviewSynopsis =
-    "folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
+    "folio-spqrk preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
 
 static void printPreviewUsage(FILE *out) {
     fprintf(out, "usage: %s\n", kPreviewSynopsis);
@@ -38,10 +38,10 @@ static void printPreviewUsage(FILE *out) {
 
 static void printUsage(FILE *out) {
     fprintf(out,
-            "usage: folio [PATH|URI]\n"
+            "usage: folio-spqrk [PATH|URI]\n"
             "       %s\n"
-            "       folio chooser\n"
-            "       folio bookmarks COMMAND   ('folio bookmarks help' has it all)\n"
+            "       folio-spqrk chooser\n"
+            "       folio-spqrk bookmarks COMMAND   ('folio-spqrk bookmarks help' has it all)\n"
             "\n"
             "Options:\n"
             "  -h, --help    Show this help and exit\n",
@@ -151,10 +151,11 @@ static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
 }
 
 static void setUp(QGuiApplication &app) {
-    app.setApplicationName("folio");
-    // Settings (the chosen view) go to ~/.config/folio/folio.conf.
-    app.setOrganizationName("folio");
-    app.setWindowIcon(QIcon::fromTheme("folio"));
+    app.setApplicationName("folio-spqrk");
+    // Settings (the chosen view) go to ~/.config/folio-spqrk/folio-spqrk.conf,
+    // bookmarks beside them: apart from Omarchy's own folio.
+    app.setOrganizationName("folio-spqrk");
+    app.setWindowIcon(QIcon::fromTheme("folio-spqrk"));
     QQuickStyle::setStyle("Material");
     // Creatable too: the column view lists each folder on the way here.
     qmlRegisterType<FolderModel>("Folio", 1, 0, "FolderModel");
@@ -238,7 +239,7 @@ static int preview(QGuiApplication &app) {
 
     // Its own app id, so window rules can float it the way Omarchy floats
     // Sushi's previewer.
-    app.setDesktopFileName("folio-preview");
+    app.setDesktopFileName("folio-spqrk-preview");
 
     Translator translator;
     app.installTranslator(&translator);
@@ -359,7 +360,7 @@ int main(int argc, char *argv[]) {
     // Matches the window to folio.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. A chooser's windows have
     // their own, so a window rule can float them.
-    app.setDesktopFileName(chooser ? "folio-chooser" : "folio");
+    app.setDesktopFileName(chooser ? "folio-spqrk-chooser" : "folio-spqrk");
 
     std::unique_ptr<Session> session;
     const auto ensureSession = [&]() -> Windows * {
