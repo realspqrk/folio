@@ -14,6 +14,13 @@ Rectangle {
     property bool closable: false
     signal closeRequested()
     signal editDone()
+    // The browser's star: whether this folder is bookmarked, and a click on
+    // it (Ctrl+B does the same), which hangs the bubble from it. Hidden in a
+    // window without the bar (upstream's tests build bare path bars).
+    readonly property bool hasBookmarks: typeof bookmarks !== "undefined"
+    readonly property bool bookmarked: hasBookmarks && (bookmarks.items, bookmarks.find(backend.path).length > 0)
+    property alias star: starButton
+    signal bookmarkRequested(var anchor)
 
     function editPath() {
         searchDelay.stop()
@@ -197,6 +204,19 @@ Rectangle {
         Item {
             visible: bar.closable
             implicitWidth: 16
+        }
+        IconButton {
+            id: starButton
+            visible: bar.hasBookmarks && !bar.editing && !bar.searching
+            text: bar.bookmarked ? qsTr("Edit bookmark") : qsTr("Bookmark this folder")
+            onClicked: bar.bookmarkRequested(starButton)
+            contentItem: Item {
+                BookmarkStar {
+                    anchors.centerIn: parent
+                    filled: bar.bookmarked
+                    color: bar.bookmarked ? theme.accent : theme.foreground
+                }
+            }
         }
         IconButton {
             visible: bar.closable

@@ -86,6 +86,11 @@ Rectangle {
             [qsTr("Unpin from the sidebar"), [["Delete"]]],
             [qsTr("Show these shortcuts"), [["?"]]],
             [qsTr("Close the window"), [["Q"]]]
+        ]},
+        { title: qsTr("Bookmarks"), shortcuts: [
+            [qsTr("Bookmark this folder"), [["Ctrl", "B"]]],
+            [qsTr("Show or hide the bookmarks bar"), [["Ctrl", "Shift", "B"]]],
+            [qsTr("Keys to the bookmarks bar"), [["F6"]]]
         ]}
     ]
 

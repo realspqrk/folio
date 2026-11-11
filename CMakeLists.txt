@@ -118,6 +118,9 @@ if(BUILD_TESTING)
   folio_add_test(NAME test_theme_chooser SOURCES tests/test_theme_chooser.cpp)
   add_dependencies(test_theme_chooser folio)
   folio_add_test(NAME test_i18n SOURCES tests/test_i18n.cpp)
+
+  # The bookmarks bar's model tests, in a file of their own.
+  folio_add_test(NAME bookmarks_tests SOURCES tests/bookmarks_tests.cpp)
 endif()
 
 # `cmake --install build` (with DESTDIR for a package) puts Folio where a

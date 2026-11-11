@@ -82,7 +82,9 @@ ApplicationWindow {
     readonly property bool chooserAsking: !!chooserBar.item && chooserBar.item.asking
     // Whether keys are going into a text field. The right pane can go before
     // the window does when it closes, leaving activePane null.
-    readonly property bool typing: (!!activePane && activePane.typing) || chooserTyping
+    readonly property bool typing: (!!activePane && activePane.typing) || chooserTyping || bookmarksLayer.busy
+    // The bookmarks bar and its dialogs (BookmarksLayer.qml), for the panes.
+    readonly property alias bookmarksLayer: bookmarksLayerItem
 
     // The process works in the folder the window used last shows, in the
     // pane used last, for Omarchy's terminal key to open there.
@@ -185,11 +187,11 @@ ApplicationWindow {
             Sidebar {
                 id: sidebar
                 pane: win.activePane
-                Layout.topMargin: parent.parent.barHeight
+                Layout.topMargin: parent.parent.barHeight + bookmarksLayerItem.barHeight
                 Layout.preferredWidth: Math.round(190 * theme.textScale)
                 Layout.fillHeight: true
             }
-            Rectangle { Layout.topMargin: parent.parent.barHeight; Layout.fillHeight: true; implicitWidth: 1; color: Qt.alpha(theme.foreground, 0.12) }
+            Rectangle { Layout.topMargin: parent.parent.barHeight + bookmarksLayerItem.barHeight; Layout.fillHeight: true; implicitWidth: 1; color: Qt.alpha(theme.foreground, 0.12) }
 
             FolderPane {
                 id: leftPane
@@ -210,6 +212,10 @@ ApplicationWindow {
                 Layout.fillHeight: true
             }
         }
+
+        // The bookmarks bar under the path bars, and its dialogs: under a
+        // file chooser's bar, as the panes' dialogs are.
+        BookmarksLayer { id: bookmarksLayerItem; anchors.fill: parent; barTop: parent.barHeight }
 
         Loader {
             id: chooserBar

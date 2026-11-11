@@ -14,6 +14,8 @@
 #include <memory>
 #include <vector>
 
+#include "bookmarks.h"
+#include "bookmarkscli.h"
 #include "chooser.h"
 #include "dragpicture.h"
 #include "filemanager1.h"
@@ -39,6 +41,7 @@ static void printUsage(FILE *out) {
             "usage: folio [PATH|URI]\n"
             "       %s\n"
             "       folio chooser\n"
+            "       folio bookmarks COMMAND   ('folio bookmarks help' has it all)\n"
             "\n"
             "Options:\n"
             "  -h, --help    Show this help and exit\n",
@@ -268,6 +271,8 @@ struct Session {
     Translator translator;
     Theme theme;
     Places places;
+    // Made once the translator is in, so its default names are translated.
+    std::unique_ptr<Bookmarks> bookmarks;
     Thumbnails thumbnails;
     Plugins plugins;
     QQmlEngine engine;
@@ -278,6 +283,9 @@ struct Session {
         // re-evaluated when the Omarchy language changes.
         QCoreApplication::installTranslator(&translator);
         theme.followSystemFont();
+        bookmarks = std::make_unique<Bookmarks>();
+        // The bar notices a drive coming or going when the sidebar does.
+        QObject::connect(&places, &Places::changed, bookmarks.get(), &Bookmarks::refresh);
         // Plugins' text follows the language too.
         QObject::connect(&translator, &Translator::changed, &plugins, [this] { plugins.setLanguage(translator.language()); });
         QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
@@ -287,10 +295,15 @@ struct Session {
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("places", &places);
         engine.rootContext()->setContextProperty("plugins", &plugins);
+        engine.rootContext()->setContextProperty("bookmarks", bookmarks.get());
     }
 };
 
 int main(int argc, char *argv[]) {
+    // `folio bookmarks …`: the bookmarks bar from a terminal (bookmarkscli.h).
+    // Before help, so `folio bookmarks --help` is the command's own.
+    if (argc > 1 && qstrcmp(argv[1], "bookmarks") == 0)
+        return bookmarksCommand(argc, argv, setUp);
     // Handle `-h`/`--help` before constructing QGuiApplication (so help works
     // without a display server) and detect `folio chooser`: xdg-desktop-portal
     // waits for it as the portal starts, so it mustn't wait on the portal, as

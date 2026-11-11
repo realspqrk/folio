@@ -15,6 +15,7 @@
 
 #include <cmath>
 
+#include "bookmarks.h"
 #include "chooser.h"
 #include "foreignparent.h"
 #include "previewer.h"
@@ -1553,6 +1554,9 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("places", &places);
         engine.rootContext()->setContextProperty("plugins", &plugins);
+        // The bookmarks bar is in the window too, under the same gates.
+        Bookmarks bookmarks(home.filePath("bookmarks.json"), home.path());
+        engine.rootContext()->setContextProperty("bookmarks", &bookmarks);
 
         QStringList bindingWarnings;
         QObject::connect(&engine, &QQmlEngine::warnings, [&](const QList<QQmlError> &list) {

@@ -37,6 +37,8 @@ FocusScope {
     property int barLeft: 0
     // The columns' details column, while it shows a file, for Tab to reach.
     readonly property var details: view.item && view.item.details ? view.item.details : null
+    // The path bar's star, which the bookmark bubble hangs from.
+    readonly property var bookmarkStar: pathBar.star
 
     // Each pane has its own view. The window's own pane is the one
     // remembered between launches; the right pane of a split starts with
@@ -72,12 +74,13 @@ FocusScope {
     readonly property bool editingPath: pathBar.editing
     // Whether a modal dialog or the shortcuts overlay covers the pane.
     readonly property bool modalOpen: asking || (!!host && (!!host.helpVisible || !!host.chooserAsking))
-    readonly property bool typing: modalOpen || pathBar.editing || pathBar.searchFocused || (!!host && !!host.chooserTyping)
+    readonly property bool typing: modalOpen || pathBar.editing || pathBar.searchFocused || (!!host && (!!host.chooserTyping || !!host.bookmarksLayer?.busy))
     // Whether one of the pane's dialogs is up, waiting on an answer.
     readonly property bool asking: (!!dialogLoader.item && dialogLoader.item.visible)
                                 || !!fileOps.clash.name
                                 || backend.mounter.asking
-    onAskingChanged: if (!asking) focusView()
+                                || !!host?.bookmarksLayer?.asking
+    onAskingChanged: if (!asking && active) focusView()
     function showFileMenu(item, folder, anchor, at, openedWithShift) {
         fileMenuLoader.active = true
         fileMenuLoader.item.show(item, folder, anchor, at, openedWithShift === true)
@@ -425,6 +428,7 @@ FocusScope {
         active: false
         visible: false
         source: "FileMenu.qml"
+        onLoaded: item.host = Qt.binding(() => pane.host)
     }
     Connections {
         target: fileMenuLoader.item
@@ -434,6 +438,7 @@ FocusScope {
         function onEmptyTrashRequested() { pane.emptyTrash() }
         function onPinRequested(path) { pane.togglePin(path) }
         function onBurnRequested(path, drive) { pane.confirmBurn(path, drive) }
+        function onBookmarkRequested(path) { if (pane.host) pane.host.bookmarksLayer.bookmark(path) }
     }
 
     ColumnLayout {
@@ -442,7 +447,7 @@ FocusScope {
 
         // Room for the path bar, which is drawn on top so it can reach over
         // the sidebar.
-        Item { Layout.fillWidth: true; implicitHeight: pathBar.implicitHeight }
+        Item { Layout.fillWidth: true; implicitHeight: pathBar.implicitHeight + (pane.host?.bookmarksLayer?.barHeight ?? 0) }
         // Work that ends within a second, as most deletes and copies do,
         // never flashes the banner: what's under way shows once it has
         // taken a second. The timer starts when the work does, so progress
@@ -606,6 +611,7 @@ FocusScope {
         onEditDone: pane.focusView()
         closable: pane.closable
         onCloseRequested: pane.closeRequested()
+        onBookmarkRequested: (anchor) => { if (pane.host) pane.host.bookmarksLayer.bookmark(backend.path, anchor) }
     }
 
     // With two panes, a line along the top marks the one keys go to.
